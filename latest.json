@@ -1,0 +1,53 @@
+{
+  "bundle": {
+    "file": "bundle.tar",
+    "sha256": "f277748ca05b7cd8fbe86bba7f1ce000656c03dff79e9c42504a96ccf880862d"
+  },
+  "commit": "2350cbd5d539899081faaf1664ba865824d0c640",
+  "dependencies": {},
+  "dirty": false,
+  "entries": {
+    "migrate": {
+      "api": {
+        "entry": -1,
+        "functions": 2,
+        "modules": [
+          {
+            "exports": [
+              {
+                "name": "readEarlier",
+                "type": "(arg0: string, arg1: string, arg2?: boolean | void) => string | void"
+              }
+            ],
+            "id": "migrate.ts"
+          }
+        ],
+        "services": [
+          "migrate"
+        ],
+        "view": -1
+      },
+      "file": "migrate.zx",
+      "interface": "migrate.zx.d.ts",
+      "interface_sha256": "f6108e6b5b721be3c114ed05645879a19bd3f73cdd119474e3f781b8ac32644d",
+      "kind": "library",
+      "sha256": "9fc7b7779910e6389300b51b571896bd53a8b70e556fa47fcf2452b1b3970b03",
+      "source": "migrate.ts"
+    }
+  },
+  "format": 1,
+  "hosts": {
+    "files": {
+      "native.c": "505c4f2822bc8fb38e599f8907358119f087738c1181d0d9bf0c3fed7b69a6e6",
+      "service.json": "9250b6e159802945d8343eca6de08090f29c2b8e565c5948222262ff92560e0c"
+    },
+    "service": "service.json"
+  },
+  "name": "ziran/migrate",
+  "toolchain": {
+    "commit": "1a059284ec251edfa8d3bcfc162030fd0c67c3d0",
+    "compiler_sha256": "4f0f125970f2e1a364e2ab611c3a9ca18dc7bed4359a3b8c8d39aa0eb25c7edb",
+    "repository": "ziran/tao",
+    "ziran_sha256": "840363c61122ea2f83415205eb6d8d645bb4adc4c9b4e738528b6a0136156308"
+  }
+}
