@@ -13,7 +13,8 @@ const saved = readEarlier("jungle", "games/jungle.paint/working.txt");
 
 The folder is a single plain name and the path is relative, of plain parts:
 no absolute paths, backslashes, control characters, or `.` and `..` parts.
-Files are read whole, up to 16 MiB, as UTF-8; pass `latin1` to read each
+The path must lead directly to a regular file within the earlier data folder.
+Files are read whole, up to 16 MiB, as UTF-8. Pass `latin1` to read each
 byte as one character instead. Read the old data once, store it with
 `writeData`, and record that the migration is done.
 

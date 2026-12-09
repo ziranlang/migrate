@@ -2,9 +2,12 @@
 #include "zx/json.h"
 #include "zx/runtime.h"
 
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 /*
  * Data from an app's earlier version, to carry over once: reads a text file
@@ -56,59 +59,96 @@ static int safe(const char *path) {
   }
 }
 
+static int open_file(const char *base, const char *folder, char *path) {
+  int directory = open(base, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+  const int directory_flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
+  const char *part = folder;
+  while (directory >= 0) {
+    int next = openat(directory, part, directory_flags);
+    close(directory);
+    if (next < 0) {
+      return -1;
+    }
+    char *separator = strchr(path, '/');
+    if (!separator) {
+      int file = openat(next, path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+      close(next);
+      return file;
+    }
+    *separator = 0;
+    directory = next;
+    part = path;
+    path = separator + 1;
+  }
+  return -1;
+}
+
 static ZxValue call(ZxRuntime *runtime, void *state, ZxValue input) {
   (void)state;
   ZxValue request = field(runtime, zx_json_parse(runtime, input, 1), "value");
-  char folder[128], path[1024], full[4096];
-  const char *base = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
+  char folder[128], path[1024], default_base[4096];
+  const char *base = getenv("XDG_DATA_HOME");
   if (!ascii(field(runtime, request, "folder"), folder, sizeof folder) ||
       !ascii(field(runtime, request, "path"), path, sizeof path) ||
       strchr(folder, '/') || !safe(folder) || !safe(path)) {
     return zx_utf8(runtime, "{\"error\":\"request\"}");
   }
-  if (base && *base) {
-    snprintf(full, sizeof full, "%s/%s/%s", base, folder, path);
-  } else if (home && *home) {
-    snprintf(full, sizeof full, "%s/.local/share/%s/%s", home, folder, path);
-  } else {
-    return zx_utf8(runtime, "{\"error\":\"home\"}");
+  if (!base || !*base) {
+    const char *home = getenv("HOME");
+    if (!home || !*home ||
+        snprintf(default_base, sizeof default_base, "%s/.local/share", home) >=
+            (int)sizeof default_base) {
+      return zx_utf8(runtime, "{\"error\":\"home\"}");
+    }
+    base = default_base;
   }
-  FILE *file = fopen(full, "rb");
-  if (!file) {
+  int descriptor = open_file(base, folder, path);
+  struct stat file_status;
+  if (descriptor < 0) {
     return zx_utf8(runtime, "{\"missing\":true}");
   }
-  char *text = malloc(TEXT_LIMIT + 1);
-  size_t length = text ? fread(text, 1, TEXT_LIMIT + 1, file) : 0;
-  fclose(file);
-  if (!text || length > TEXT_LIMIT) {
-    free(text);
-    return zx_utf8(runtime, "{\"error\":\"size\"}");
+  if (fstat(descriptor, &file_status) || !S_ISREG(file_status.st_mode) ||
+      file_status.st_size < 0 || file_status.st_size > TEXT_LIMIT) {
+    close(descriptor);
+    return zx_utf8(runtime, "{\"error\":\"file\"}");
   }
-  text[length] = 0;
-  /* Latin-1 files keep one character per byte. */
-  if (zx_truth(field(runtime, request, "latin1"))) {
-    char *wide = malloc(length * 2 + 1);
-    size_t at = 0;
-    for (size_t i = 0; wide && i < length; i++) {
-      unsigned char byte = (unsigned char)text[i];
-      if (byte < 128) {
-        wide[at++] = (char)byte;
-      } else {
-        wide[at++] = (char)(0xc0 | byte >> 6);
-        wide[at++] = (char)(0x80 | (byte & 63));
-      }
-    }
+  FILE *file = fdopen(descriptor, "rb");
+  if (!file) {
+    close(descriptor);
+    return zx_utf8(runtime, "{\"missing\":true}");
+  }
+  size_t size = (size_t)file_status.st_size;
+  char *text = malloc(size + 1);
+  size_t length = text ? fread(text, 1, size + 1, file) : 0;
+  int failed = ferror(file);
+  fclose(file);
+  if (!text || failed || length != size) {
     free(text);
+    return zx_utf8(runtime, "{\"error\":\"read\"}");
+  }
+  /* Latin-1 files keep one character per byte. */
+  ZxValue value;
+  if (zx_truth(field(runtime, request, "latin1"))) {
+    uint16_t *wide = malloc((length + 1) * sizeof *wide);
     if (!wide) {
+      free(text);
       return zx_utf8(runtime, "{\"error\":\"memory\"}");
     }
-    wide[at] = 0;
-    text = wide;
+    for (size_t i = 0; i < length; i++) {
+      wide[i] = (unsigned char)text[i];
+    }
+    value = zx_string(runtime, wide, length);
+    free(wide);
+  } else {
+    value = zx_utf8_bytes(runtime, text, length);
   }
-  ZxValue keys[] = {zx_utf8(runtime, "text")};
-  ZxValue values[] = {zx_utf8(runtime, text)};
   free(text);
-  return zx_json_stringify(runtime, zx_object(runtime, keys, values, 1));
+  ZxRoots roots = {runtime->roots, &value, 1};
+  runtime->roots = &roots;
+  ZxValue key = zx_utf8(runtime, "text");
+  ZxValue result = zx_json_stringify(runtime, zx_object(runtime, &key, &value, 1));
+  runtime->roots = roots.parent;
+  return result;
 }
 
 void zx_migrate_prepare(ZxRuntime *runtime, void *platform) {
