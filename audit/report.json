@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "module": "migrate",
+  "audit_kind": "source-review",
+  "reviewer": "Codex-assisted internal review",
+  "reviewed_at": "2026-12-10",
+  "source_commit": "79a255f8337d7b3c2b79b7d61f93a6dbbc240640",
+  "source_files": {
+    "client.c": "7a6068a919805803706130f6c6ef9b773b22d4fe28b0f729ec1f9c94e05ba8c1",
+    "migrate.ts": "ce15ff21ddf566a05ad72d46f936227294644ed5e303b60d9e5a4d11927d3210",
+    "native.c": "505c4f2822bc8fb38e599f8907358119f087738c1181d0d9bf0c3fed7b69a6e6",
+    "native.json": "853499b26e0f9274e7138eee8bea837b4b0f52e9506735a46a3159af9eda175a",
+    "service.json": "9250b6e159802945d8343eca6de08090f29c2b8e565c5948222262ff92560e0c",
+    "zx-package.json": "632abd7acd5735651f6f34216354ae94fcf728a5850f8e63d7d1e81ebe2dcce1"
+  },
+  "status": "reviewed-with-findings",
+  "findings": [
+    {
+      "id": "MIGRATE-1",
+      "severity": "low",
+      "status": "open",
+      "title": "Migration scope follows the environment and selected folder",
+      "files": [
+        "client.c",
+        "native.c"
+      ],
+      "evidence": "The host environment supplies the data root and the caller supplies a folder under it. Descendant path components receive lexical and descriptor-based checks. The service has access to the regular files its host account can read within the selected folder.",
+      "recommendation": "Expose the migration service only in an application context trusted to select its legacy-data folder."
+    }
+  ],
+  "limitations": [
+    "The review covers the read transport and Linux provider. Consumers define how to interpret the imported text."
+  ],
+  "quantum": {
+    "classification": "not-applicable",
+    "algorithms": [],
+    "notes": "This scope handles application data and provider calls."
+  },
+  "references": [
+    {
+      "title": "Reviewed native service",
+      "url": "https://git.waozi.xyz/ziran/migrate/src/commit/79a255f8337d7b3c2b79b7d61f93a6dbbc240640/native.c",
+      "accessed_at": "2026-12-10"
+    },
+    {
+      "title": "Reviewed typed client",
+      "url": "https://git.waozi.xyz/ziran/migrate/src/commit/79a255f8337d7b3c2b79b7d61f93a6dbbc240640/client.c",
+      "accessed_at": "2026-12-10"
+    }
+  ],
+  "scope": "The typed client constructs a read request and checks the returned text. The Linux provider uses an environment-selected data directory, validates ASCII folder and path components, opens descendants relative to directory descriptors, and requires a regular file within its text size limit.",
+  "verification": "Local checks covered Linux UTF-8, Latin-1 and NUL data, empty and missing files, rejected paths, Lua, eight Chromium request and reply cases, and client builds for both Android ARM ABIs."
+}
