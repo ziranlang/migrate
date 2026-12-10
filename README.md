@@ -19,5 +19,7 @@ byte as one character instead. Read the old data once, store it with
 `writeData`, and record that the migration is done.
 
 On Linux the native `migrate` service reads below `$XDG_DATA_HOME/FOLDER`,
-otherwise `~/.local/share/FOLDER`. Browser and Android hosts are not
-implemented yet.
+otherwise `~/.local/share/FOLDER`. Android registers the same reader. The
+browser explicitly leaves this service unbound because an origin cannot read
+the earlier native installation's private files. `readEarlier` returns
+`undefined` on that host.
