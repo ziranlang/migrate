@@ -1,7 +1,7 @@
 # Migrate
 
 Carries over data from an app's earlier version, which kept its files in its
-own data folder before the app moved to Tao. `readEarlier(folder, path)`
+own data folder before the app moved to Ziran. `readEarlier(folder, path)`
 returns one text file from that folder, or `undefined` when it is missing or
 cannot be read:
 

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "ziran/migrate",
-  "description": "Carry over data from an app's earlier, pre-Tao version.",
+  "description": "Carry over data from an app's earlier version.",
   "entries": {"migrate": {"source": "migrate.ts", "kind": "library"}},
   "dependencies": {},
   "hosts": {
