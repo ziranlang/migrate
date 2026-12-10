@@ -32,3 +32,6 @@ interpret the imported text.
 
 [Native service source](https://git.waozi.xyz/ziran/migrate/src/commit/79a255f8337d7b3c2b79b7d61f93a6dbbc240640/native.c)
 [Typed client source](https://git.waozi.xyz/ziran/migrate/src/commit/79a255f8337d7b3c2b79b7d61f93a6dbbc240640/client.c)
+
+The manifest follow-up at `0beb4ae5098a` verified the description edit.
+All other manifest fields and reviewed source fingerprints matched.

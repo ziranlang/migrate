@@ -11,7 +11,7 @@
     "native.c": "505c4f2822bc8fb38e599f8907358119f087738c1181d0d9bf0c3fed7b69a6e6",
     "native.json": "853499b26e0f9274e7138eee8bea837b4b0f52e9506735a46a3159af9eda175a",
     "service.json": "9250b6e159802945d8343eca6de08090f29c2b8e565c5948222262ff92560e0c",
-    "zx-package.json": "632abd7acd5735651f6f34216354ae94fcf728a5850f8e63d7d1e81ebe2dcce1"
+    "zx-package.json": "b74127025f3f00f0a1d1a3791758c98738d049d7b6a6b3782566de537c93e0ed"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -49,5 +49,16 @@
     }
   ],
   "scope": "The typed client constructs a read request and checks the returned text. The Linux provider uses an environment-selected data directory, validates ASCII folder and path components, opens descendants relative to directory descriptors, and requires a regular file within its text size limit.",
-  "verification": "Local checks covered Linux UTF-8, Latin-1 and NUL data, empty and missing files, rejected paths, Lua, eight Chromium request and reply cases, and client builds for both Android ARM ABIs."
+  "verification": "Local checks covered Linux UTF-8, Latin-1 and NUL data, empty and missing files, rejected paths, Lua, eight Chromium request and reply cases, and client builds for both Android ARM ABIs.",
+  "follow_up_reviews": [
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "0beb4ae5098adf3bc2663baff8c86511f1bea089",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the manifest with the preceding review. The description is the only changed field. All other reviewed source fingerprints matched."
+    }
+  ]
 }
