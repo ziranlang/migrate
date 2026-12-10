@@ -1,5 +1,5 @@
 import { parseJson } from "ziran";
-import { service } from "ziran/host";
+import { service } from "ziran";
 
 /*
  * Data from an app's earlier version, to carry over once. `readEarlier`
