@@ -1,4 +1,0 @@
-{
-  "register": "zx_migrate_register",
-  "sources": ["client.c"]
-}

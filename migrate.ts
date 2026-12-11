@@ -1,4 +1,4 @@
-import { native, service } from "ziran";
+import { migrate_read_earlier } from "./client.c";
 
 /*
  * Data from an app's earlier version, to carry over once. `readEarlier`
@@ -8,19 +8,11 @@ import { native, service } from "ziran";
  *   const language = readEarlier("jungle", "language.txt");
  */
 
-const host = service("migrate");
-const read: (
-  transport: (request: string) => string | undefined,
-  folder: string,
-  path: string,
-  latin1: boolean
-) => string | undefined = native("migrate.readEarlier");
-
 /** LATIN1 reads each byte as one character (U+0000 to U+00FF). */
 export function readEarlier(
   folder: string,
   path: string,
   latin1 = false
 ): string | undefined {
-  return read(host, folder, path, latin1);
+  return migrate_read_earlier(folder, path, latin1) as string | undefined;
 }
