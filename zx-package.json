@@ -1,6 +1,7 @@
 {
   "format": 1,
   "name": "ziran/migrate",
+  "license": "BSD-3-Clause",
   "description": "Carry over data from an app's earlier version.",
   "entries": {"migrate": {"source": "migrate.ts", "kind": "library"}},
   "dependencies": {},
@@ -8,5 +9,6 @@
     "service": "service.json",
     "link_service": true,
     "include": ["native.c"]
-  }
+  },
+  "assets": ["LICENSE"]
 }
