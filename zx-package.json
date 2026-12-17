@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "imageFormat": "ZX04",
+  "imageFormat": "ZX01",
   "name": "ziran/migrate",
   "license": "BSD-3-Clause",
   "description": "Carry over data from an app's earlier version.",
