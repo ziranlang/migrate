@@ -1,5 +1,5 @@
 #include "services.h"
-#include "zx/json.h"
+#include "../json/host.h"
 #include "zx/runtime.h"
 
 #include <fcntl.h>
@@ -83,9 +83,19 @@ static int open_file(const char *base, const char *folder, char *path) {
   return -1;
 }
 
+/* Replies are raw JSON data. A value with no RFC 8259 form is a defect in
+ * this provider: fail with its name instead of dropping it. */
+static ZxValue migrate_wire(ZxRuntime *r, ZxValue data) {
+  ZiranJsonHostResult written = ziran_json_host_write(r, data);
+  if (written.error) {
+    zx_error("migrate JSON data: %s", written.error);
+  }
+  return written.value;
+}
+
 static ZxValue call(ZxRuntime *runtime, void *state, ZxValue input) {
   (void)state;
-  ZxValue request = field(runtime, zx_json_parse(runtime, input, 1), "value");
+  ZxValue request = ziran_json_host_read(runtime, input).value;
   char folder[128], path[1024], default_base[4096];
   const char *base = getenv("XDG_DATA_HOME");
   if (!ascii(field(runtime, request, "folder"), folder, sizeof folder) ||
@@ -146,7 +156,7 @@ static ZxValue call(ZxRuntime *runtime, void *state, ZxValue input) {
   ZxRoots roots = {runtime->roots, &value, 1};
   runtime->roots = &roots;
   ZxValue key = zx_utf8(runtime, "text");
-  ZxValue result = zx_json_stringify(runtime, zx_object(runtime, &key, &value, 1));
+  ZxValue result = migrate_wire(runtime, zx_object(runtime, &key, &value, 1));
   runtime->roots = roots.parent;
   return result;
 }
