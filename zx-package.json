@@ -6,7 +6,7 @@
   "description": "Carry over data from an app's earlier version.",
   "entries": {"migrate": {"source": "migrate.ts", "kind": "library"}},
   "dependencies": {},
-  "dependencies": { "ziran/json": "c33f4930fe596e1c9f86dd00fda06939d18ac5a6" },
+  "dependencies": { "ziran/json": "67fa0ad5ba0b4efd4a695d8acb40098f95da125a" },
   "hosts": {
     "service": "service.json",
     "link_service": true,
